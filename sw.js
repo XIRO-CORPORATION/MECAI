@@ -1,27 +1,19 @@
-// MECA AI — service worker. Muda o número de VERSAO sempre que publicares uma versão nova.
-const VERSAO = 'meca-v1';
-const BASE = ['./', './index.html', './manifest.webmanifest'];
-
-self.addEventListener('install', (e) => {
-  self.skipWaiting();
-  e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(BASE)).catch(() => {}));
+/* MECA AI — service worker. Só guarda em cache os ficheiros desta origem.
+   Supabase, login e IA (outras origens) vão sempre à rede. Altera VERSION a cada publicação. */
+const VERSION = "meca-v4-1";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
-
-self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k !== VERSAO).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener("activate", (e) => {
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== VERSION).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
-
-// Primeiro tenta a internet (versão nova do GitHub); só usa a cópia guardada se estiveres sem rede.
-self.addEventListener('fetch', (e) => {
-  const r = e.request;
-  if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  e.respondWith(
-    fetch(r, { cache: 'no-cache' })
-      .then((res) => { const c = res.clone(); caches.open(VERSAO).then((x) => x.put(r, c)); return res; })
-      .catch(() => caches.match(r).then((m) => m || caches.match('./index.html')))
-  );
+self.addEventListener("fetch", (e) => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== "GET" || u.origin !== self.location.origin) return;
+  if (r.mode === "navigate") {            // página: rede primeiro (apanha actualizações), cache se offline
+    e.respondWith(fetch(r).then((res) => { const c = res.clone(); caches.open(VERSION).then((x) => x.put("./index.html", c)); return res; }).catch(() => caches.match("./index.html")));
+    return;
+  }
+  e.respondWith(caches.match(r).then((hit) => hit || fetch(r).then((res) => { if (res.ok) { const c = res.clone(); caches.open(VERSION).then((x) => x.put(r, c)); } return res; })));
 });
