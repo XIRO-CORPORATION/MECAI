@@ -42,3 +42,13 @@ Altera os ficheiros, muda `VERSION` em `sw.js` (ex.: `meca-v4-2`), e faz `git ad
 - O `index.html` só contém a chave pública (publishable) do Supabase, o que é normal. NUNCA ponhas `GEMINI_API_KEY` nem ficheiros `.env` no Git: ficam só nos Secrets do Supabase.
 - Web Serial (placa Arduino) só funciona em https, no Chrome/Edge do computador. O Pages já dá https.
 - Verificado: servidor local, service worker activo, manifest e ícones sem 404, app reabre offline, 20 ferramentas do agente carregadas. Não foi testado no teu domínio real.
+
+## Supabase "congelado" (projecto pausado)
+O plano gratuito pausa o projecto após cerca de 1 semana sem actividade. Para o reactivar: Supabase → o teu projecto → botão **Restore project** → espera alguns minutos. Depois confirma que a função `dynamic-worker` e os Secrets continuam lá.
+Para não voltar a acontecer, este repositório inclui `.github/workflows/supabase-keepalive.yml`: faz uma leitura leve de 3 em 3 dias. No GitHub, abre o separador **Actions** e activa os workflows se pedir. (O GitHub desliga tarefas agendadas se o repositório ficar 60 dias sem alterações: faz um commit pequeno de vez em quando.)
+
+## Actualização v4.3 — parceiro «pro max» + Laboratório TFC
+1. **GitHub:** substitui `index.html` e `sw.js` pelos novos e faz commit (o Cloudflare publica sozinho).
+2. **Supabase:** cola o novo `supabase/functions/dynamic-worker/index.ts` no editor da função `dynamic-worker` e faz **Deploy**. Sem isto a MECA não usa as ferramentas novas.
+3. Novidades: abrir uma conversa no histórico já a mostra (bug corrigido); botão ↻ no chat retoma o que ficou a meio; a MECA dá opinião, procura no histórico e conclui ideias; **Ferramentas → 🎓 Laboratório TFC** (ideias de mecatrónica pura, avaliação, estrutura, plano e bibliografia só com obras reais).
+4. Opcional: no Supabase → Secrets, define `GEMINI_MODEL_DEEP` para o modelo mais forte disponível na tua conta Gemini.

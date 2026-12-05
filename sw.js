@@ -1,6 +1,6 @@
 /* MECA AI — service worker. Só guarda em cache os ficheiros desta origem.
    Supabase, login e IA (outras origens) vão sempre à rede. Altera VERSION a cada publicação. */
-const VERSION = "meca-v4-1";
+const VERSION = "meca-v4-3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
